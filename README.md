@@ -1,3 +1,5 @@
+![CI](https://github.com/michaelgamston/ga-tsp-platform/actions/workflows/ci.yml/badge.svg)
+
 # BlackJack Solver (C++)
 
 A Q-learning agent that learns a near-optimal hit/stick strategy for a simplified game of blackjack. It is written in modern C++.
