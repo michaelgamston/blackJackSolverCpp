@@ -1,0 +1,26 @@
+name: CI
+
+on: 
+    push:
+        branches: [main]
+    pull_request:
+
+jobs: 
+    build-and-test:
+        runs-on: ubuntu-latest
+        defaults:
+            run: 
+                working-directory: .
+        
+        steps:
+            - name: Check out code
+              uses: actions/checkout@v5
+
+            - name: Configure
+              run: cmake -S . -B build
+
+            - name: Build 
+              run: cmake --build build
+
+            - name: Run tests
+              run: ctest --test-dir build
