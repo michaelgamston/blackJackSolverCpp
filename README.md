@@ -32,7 +32,7 @@ Work in progress.
 - [x] `Card` class with unit tests
 - [x] CMake build and GoogleTest setup
 - [x] CI on GitHub Actions
-- [ ] `Deck`
+- [x] `Deck`
 - [ ] `Agent` base class
 - [ ] Infinite and finite agents
 - [ ] `Dealer` / game loop
