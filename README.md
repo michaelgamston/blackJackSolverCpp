@@ -1,4 +1,4 @@
-![CI](https://github.com/michaelgamston/ga-tsp-platform/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/michaelgamston/blackJackSolverCpp/actions/workflows/ci.yml/badge.svg)
 
 # BlackJack Solver (C++)
 

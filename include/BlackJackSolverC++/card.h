@@ -5,8 +5,8 @@
 class Card{
 
     private: 
-        const std::string m_suit; 
-        const std::string m_type; 
+        std::string m_suit; 
+        std::string m_type; 
         int m_value; 
 
     public:

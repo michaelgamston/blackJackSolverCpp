@@ -1,8 +1,9 @@
 #include <string>
 #include <stdexcept>
+#include <utility>
 #include<BlackJackSolverC++/card.h>
 
-Card::Card(std::string suit, std::string type, int value) : m_suit(suit), m_type(type), m_value(value) {}
+Card::Card(std::string suit, std::string type, int value) : m_suit(std::move(suit)), m_type(std::move(type)), m_value(value) {}
 
 void Card::change_value(int new_value){
 

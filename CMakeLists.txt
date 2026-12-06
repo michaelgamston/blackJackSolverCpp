@@ -5,6 +5,7 @@ enable_testing()
 #name for library and location of sourcecode
 add_library(blackJackSolver
     src/card.cpp
+    src/deck.cpp
     )
 
 #location of header files
@@ -23,6 +24,7 @@ FetchContent_MakeAvailable(googletest)
 #location of tests
 add_executable(solver_tests 
     test/test_card.cpp
+    test/test_deck.cpp
     )
 
 target_link_libraries(solver_tests PRIVATE blackJackSolver GTest::gtest_main)
