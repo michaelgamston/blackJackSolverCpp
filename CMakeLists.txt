@@ -10,7 +10,7 @@ add_library(blackJackSolver
 
 #location of header files
 target_include_directories(blackJackSolver PUBLIC include)
-target_compile_features(blackJackSolver PUBLIC cxx_std_17)
+target_compile_features(blackJackSolver PUBLIC cxx_std_23)
 target_compile_options(blackJackSolver PRIVATE -Wall -Wextra)
 
 #google test download
