@@ -55,7 +55,9 @@ class Agent{
     public: 
 
         Agent(Hyperparameters hyperparameters, std::filesystem::path file_pth, bool is_training);
-        
+
+        void pick_action();
+
         void save_policy_and_q_table();
 
         void hit(const Card& new_card);
@@ -63,8 +65,6 @@ class Agent{
         void stick();
 
         void reset_hand();
-
-        void pick_action();
 
         void use_an_ace();
 
