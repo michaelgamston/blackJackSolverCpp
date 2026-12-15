@@ -5,7 +5,7 @@
 #include <BlackJackSolverC++/agentParent.h>
 
 Agent::Agent(Hyperparameters hyperparameters, std::filesystem::path file_pth, bool is_training) : 
-m_iterations_left(hyperparameters.total_iterations), m_unused_aces(0), m_score(0), m_hyperparameters(hyperparameters), m_file_pth(file_pth), m_is_training(is_training), m_used_an_ace(false) {
+m_file_pth(file_pth), m_iterations_left(hyperparameters.total_iterations), m_unused_aces(0), m_score(0), m_hyperparameters(hyperparameters), m_is_training(is_training)  {
     
     // check hyperparameters are within the correct ranges
     if (m_iterations_left < 1) throw std::runtime_error("Must have at least 1 training iteration");
@@ -15,26 +15,12 @@ m_iterations_left(hyperparameters.total_iterations), m_unused_aces(0), m_score(0
     if (m_hyperparameters.alpha_decay_rate <= 0 || m_hyperparameters.alpha_decay_rate > 1) throw std::runtime_error("alpha_decay_rate must be greater than 0 with a upper bound of 1.");
     if (m_hyperparameters.gamma <= 0 || m_hyperparameters.gamma > 1) throw std::runtime_error("gamma must be greater than 0 with a upper bound of 1.");
     
+};
+
+void Agent::create_directory(){
     //check directory for result storage is unique
     bool dir = std::filesystem::create_directories(m_file_pth);
     if (!dir) throw std::runtime_error("Given directory path exsists. Unique directory required.");
-
-};
-
-void Agent::update_q_table(const int new_card_value, const Action action, const bool end_game, const bool used_an_ace){
-    // updates the q table
-    // q table will be different size depending on finite or infinte hands
-    throw std::logic_error("Agent parent class update_q_tabled called. Child class must overwrite this function.");
-}
-
-void Agent::pick_action(){
-    // pick an action based of either the policy (trained) or q table (training)
-    throw std::logic_error("Agent parent class pick_action called. Child class must overwrite this function.");
-}
-
-void Agent::save_policy_and_q_table(){
-    // outputs the learned policy and q table
-    throw std::logic_error("Agent parent class save_policy_and_q_table called. Child class must overwrite this function.");
 }
 
 void Agent::hit(const Card& new_card){
@@ -44,48 +30,37 @@ void Agent::hit(const Card& new_card){
     if (new_card.get_type() == "Ace") m_unused_aces++;
     m_score += new_card.get_value();
     m_current_action = Action::HIT;
+    bool used_an_ace = false;
 
+    if (m_score > 21 && m_unused_aces > 0){
+        used_an_ace = true;
+        use_an_ace();
+    }
     
     if (m_is_training){
-        bool end_game;
-        //game ends winning on exactly 21 or agent goes bust
-        if (m_score >= 21){
-            end_game = true;
-        }
-        //game continues case where score is less than 21
-        if (m_score < 21){
-            end_game = false;
-        }
-        //game continues, agent looses but has an unsed ace
-        if (m_score < 21 && m_unused_aces > 0){
-            end_game = false;
-            use_an_ace();
-        }
+        //boolean operation to see the game is over or not
+        bool end_game = m_score >= 21;
+    
         // update the q table with the result
-        update_q_table(new_card.get_value(), m_current_action, end_game, m_used_an_ace);
+        update_q_table(new_card.get_value(), m_current_action, end_game, used_an_ace);
         
     }
-    else{
-        //in non-training loops aces can still be used when the agent
-        //would otherwise go bust
-        if (m_score < 21 && m_unused_aces > 0){
-            use_an_ace();
-        }
-    }
+    
 }
 
 void Agent::stick(){
     //updates training table in the event the agent sticks
+    m_current_action = Action::STICK;
     if (m_is_training){
         bool end_game = true; 
         int card_value = 0; //place holder as sticking means the agent receives no card
-        update_q_table(card_value, m_current_action, end_game, m_used_an_ace);
+        bool used_an_ace = false;
+        update_q_table(card_value, m_current_action, end_game, used_an_ace);
     }
 }
 
 void Agent::reset_hand(){
     m_unused_aces = 0;
-    m_used_an_ace = false; 
     m_hand.clear();
     m_score = 0;
 }
@@ -95,7 +70,6 @@ void Agent::use_an_ace(){
     //sets the used ace flag to true and decrements the score by 10 
     if (m_unused_aces > 0){
         m_unused_aces--;
-        m_used_an_ace = true;
         m_score -= 10;
     }
     else{

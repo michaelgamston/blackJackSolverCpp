@@ -5,12 +5,12 @@
 
 struct Hyperparameters {
 
-    double epsilon;
-    double gamma;
-    double min_alpha; 
-    double max_alpha;
-    double alpha_decay_rate;
-    int total_iterations;
+    double epsilon = 1.0;
+    double gamma = 1.0;
+    double min_alpha = 0.001; 
+    double max_alpha = 1.0;
+    double alpha_decay_rate = 0.08;
+    int total_iterations = 100;
 
 };
 
@@ -20,6 +20,11 @@ enum class Action{
 };
 
 class Agent{
+    public: 
+
+        //virtual destructor to ensure subclass' get cleaned properly
+        virtual ~Agent() = default;
+
     protected: 
 
         //file path for agent result
@@ -31,7 +36,6 @@ class Agent{
 
         //variables used to track the current hand
         int m_unused_aces; 
-        bool m_used_an_ace;
         std::vector<Card> m_hand;
         int m_score;
         Action m_current_action;
@@ -50,15 +54,17 @@ class Agent{
         bool m_is_training;
 
         //might need to edit the win_case logic
-        void update_q_table(const int new_card_value, const Action action, const bool end_game, const bool used_an_ace);
+        virtual void update_q_table(const int new_card_value, const Action action, const bool end_game, const bool used_an_ace) = 0;
 
     public: 
 
         Agent(Hyperparameters hyperparameters, std::filesystem::path file_pth, bool is_training);
 
-        void pick_action();
+        void create_directory();
+        
+        virtual std::string pick_action() = 0;
 
-        void save_policy_and_q_table();
+        virtual void save_policy_and_q_table() = 0;
 
         void hit(const Card& new_card);
 
